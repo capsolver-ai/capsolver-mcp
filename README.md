@@ -4,7 +4,9 @@
 
 Connect an MCP client to CapSolver for CAPTCHA solving and image recognition. Add a browser service to read a challenge from a page, apply the solution in the same tab, and check the website's response.
 
-[Installation](docs/mcp-integration.md) · [Coverage](docs/coverage.md) · [Upgrade guide](docs/migration.md) · [Troubleshooting](docs/troubleshooting.md) · [Support](SUPPORT.md)
+[Overview](https://docs.capsolver.com/en/guide/mcp/overview/) · [Getting Started](https://docs.capsolver.com/en/guide/mcp/getting-started/) · [Tools & Coverage](https://docs.capsolver.com/en/guide/mcp/tools-and-coverage/) · [Troubleshooting](https://docs.capsolver.com/en/guide/mcp/troubleshooting/)
+
+Repository guides: [Installation](docs/mcp-integration.md) · [Coverage](docs/coverage.md) · [Upgrade guide](docs/migration.md) · [Troubleshooting](docs/troubleshooting.md) · [Support](SUPPORT.md)
 
 ## Contents
 
