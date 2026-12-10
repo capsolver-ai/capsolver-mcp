@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.1] - 2026-12-10
+
+- Include `"source": "mcp"` in every CapSolver API request for traffic attribution. No client configuration changes are required.
+
 ## [0.2.0] - 2026-11-18
 
 - Split solving and browser operations into independent MCP services. The core

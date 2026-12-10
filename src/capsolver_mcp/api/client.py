@@ -104,7 +104,7 @@ class ApiClient:
             response = await asyncio.wait_for(
                 self._client.post(
                     "https://api.capsolver.com/" + endpoint,
-                    json={**payload, "clientKey": self._api_key},
+                    json={**payload, "clientKey": self._api_key, "source": "mcp"},
                     timeout=request_timeout,
                     follow_redirects=False,
                 ),
