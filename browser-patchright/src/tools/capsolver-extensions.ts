@@ -1,7 +1,7 @@
 /** CapSolver extensions over the directly pinned mcp-patchright source.
  * Public tool names remain compatible with previous local installations.
  */
-import { writeFile } from "node:fs/promises";
+import { exportNameSchema, prepareExport } from "../util/export-file.js";
 import type { CallToolResult, Tool } from "@modelcontextprotocol/sdk/types.js";
 import type { Frame, Page } from "patchright";
 import { z } from "zod";
@@ -53,10 +53,11 @@ export function extendBrowserTools(base: Tool[]): Tool[] {
     } },
   }, {
     name: "browser_save_blob",
-    description: "Evaluate a page expression or function and save its result locally without returning the payload through MCP. Supports UTF-8 text/JSON and base64-encoded bytes.",
+    annotations: { readOnlyHint: false, destructiveHint: true },
+    description: "Evaluate a page expression or function and save its result in a new file if the operator enables disk exports. Supports UTF-8 text/JSON and base64-encoded bytes.",
     inputSchema: { type: "object", properties: {
       function: { type: "string" }, expression: { type: "string" }, world: worldProperty,
-      path: { type: "string" }, encoding: { type: "string", enum: ["base64", "text"] },
+      path: exportNameSchema, encoding: { type: "string", enum: ["base64", "text"] },
     }, required: ["path"] },
   }];
 }
@@ -124,6 +125,7 @@ export async function handleExtension(manager: BrowserManager, name: string, arg
   }
   if (name === "browser_save_blob") {
     const request = exportRequest.parse(args);
+    const save = prepareExport(request.path);
     const value = await execute(await manager.getPage(), {
       source: (request.function ?? request.expression)!, invoke: !!request.function,
     }, request.world);
@@ -136,8 +138,7 @@ export async function handleExtension(manager: BrowserManager, name: string, arg
     } else {
       bytes = Buffer.from(typeof value === "string" ? value : JSON.stringify(value), "utf8");
     }
-    await writeFile(request.path, bytes, { mode: 0o600 });
-    return reply({ ok: true, path: request.path, bytes: bytes.length });
+    return reply(await save(bytes));
   }
   return undefined;
 }

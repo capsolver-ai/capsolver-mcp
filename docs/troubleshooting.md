@@ -16,6 +16,9 @@ Find the stage where the problem starts.
 | STDIO handshake fails or the process exits | Check the client's JSON or TOML, the `command` and `args`, and the first error on stderr. A STDIO server may wait quietly for the client to initialize. | The client detects the core server and lists 15 tools. |
 | Only five tools appear | Check for a 0.1.x installation or a duplicate server entry at another configuration scope. Point the client at the updated environment and open a new session. | Check for `get_task_schema` and `get_request_status`. |
 | Core tools appear but the browser tools are missing | Register the browser service as a separate MCP entry. Install Playwright Chromium with the same Python as the browser server. For Patchright, check the built `dist/index.js`, Chrome, and the `--workflow-python` argument if you need the workflow tools. | Discover 13 Python browser tools or 66 native Patchright tools (79 with the workflow bridge). |
+| Listing workflow tools fails because Python cannot load `capsolver_mcp.browser_server` | Run `python -m pip install --upgrade "capsolver-mcp[browser]"` with the exact Python executable specified by `--workflow-python`. Restart the Node service. For native tools only, omit the option and its value. | The workflow lists 79 tools, or 66 with native tools only. |
+| All 79 tools appear but `capsolver_browser_attach` reports `ModuleNotFoundError` | Use the Python executable specified by `--workflow-python` to run `python -m pip install --upgrade "capsolver-mcp[browser]"`. Restart the Node service. | Start Chrome and attach. Check for both `session_id` and `page_id`. |
+| The first document response is missing | Start a blank tab, call `capsolver_browser_attach` with `{"response_capture":{"enabled":true}}`, then call `browser_navigate`. | Look for the document URL in `capsolver_browser_network_requests` using both IDs. |
 
 ## API key and balance
 

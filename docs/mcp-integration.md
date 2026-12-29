@@ -80,10 +80,24 @@ connection, pass `--offline`. The balance call reports
   22 and Google Chrome. Build from the release source with `npm ci --ignore-scripts`
   and `npm run build` inside `browser-patchright`, or install the release
   tarball into a local Node project. Configure STDIO with `node` and the
-  absolute path to `dist/index.js`. To enable the CapSolver workflow, append
-  `--workflow-python` and the absolute path to the installed core Python.
-  Start the browser, attach the active tab with `capsolver_browser_attach`,
-  and use the returned IDs for the prefixed workflow tools.
+  absolute path to `dist/index.js` in the source build or installed package.
+  The native tools work without Python. When upgrading, rebuild from updated
+  source or install the new tarball in the same Node project and restart the
+  service. The tarball includes the SDK and its locked dependencies.
+
+### Optional Patchright workflow
+
+Install the browser extra with `python -m pip install --upgrade 'capsolver-mcp[browser]'`
+or `python -m pip install '.[browser]'` from the repository root. Append
+`--workflow-python` and the absolute path to that same Python executable to
+the Node arguments. Verify that `capsolver_browser_attach` succeeds even if
+all 79 tools already appear.
+
+To record the initial response, call `browser_start` with a blank tab, then
+`capsolver_browser_attach` with `{"response_capture":{"enabled":true}}` before
+`browser_navigate`. Pass the returned `session_id` and `page_id` to
+`capsolver_browser_network_requests` to check the first document response.
+Attaching after navigation lets you interact with the page but misses the original load.
 
 The [official Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.capsolver-ai%2Fcapsolver-mcp/versions/latest)
 describes the core PyPI STDIO package.

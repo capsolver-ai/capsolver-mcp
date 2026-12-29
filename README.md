@@ -59,7 +59,7 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade capsolver-mcp
 ```
 
-For a source install, download `capsolver-mcp.zip` from the [latest GitHub release](https://github.com/capsolver-ai/capsolver-mcp/releases/latest). From the extracted directory, run `python -m pip install .` with your virtual environment’s Python.
+For a source install, download [Capsolver-MCP.zip](https://github.com/capsolver-ai/capsolver-mcp/releases/latest/download/Capsolver-MCP.zip). Open the extracted `capsolver-mcp` directory and run `python -m pip install .` with your virtual environment’s Python.
 
 Find your API key in the CapSolver dashboard using the [API quickstart](https://docs.capsolver.com/en/guide/getting-started/). Replace `YOUR_API_KEY` with the API key in your local client settings.
 
@@ -135,14 +135,67 @@ Add either browser service separately in your MCP client. Configure the CapSolve
 
 ### Patchright browser service
 
-Use Node.js 22, npm, and Google Chrome. Build from the `browser-patchright` source directory or install the matching tarball from the release assets.
+**Security update for existing Patchright users.** Upgrade the Node service to
+[Patchright 0.2.2](https://github.com/capsolver-ai/capsolver-mcp/releases/tag/patchright-0.2.2)
+and restart it. [Disk exports](#optional-disk-exports) now require a dedicated
+directory and a new filename. Python-only installations need no change.
+
+Use Node.js 22, npm, and Google Chrome. The 66 native tools work without Python.
+To install or upgrade the packaged service, run these commands in the Node
+project that runs Patchright.
+
+```sh
+npm install https://github.com/capsolver-ai/capsolver-mcp/releases/download/patchright-0.2.2/capsolver-patchright-mcp-0.2.2.tgz
+npm ls capsolver-patchright-mcp
+```
+
+The tarball includes the MCP SDK and its locked dependencies. Other packages
+in that project may have their own copies.
+
+For a source install or upgrade, run these commands in the updated `browser-patchright` directory.
 
 ```sh
 npm ci --ignore-scripts
 npm run build
 ```
 
-- **STDIO**: Use `node` as the command and pass these arguments in order: `/path/to/capsolver-mcp/browser-patchright/dist/index.js`, `--workflow-python`, and `/path/to/capsolver-mcp/.venv/bin/python`.
+For STDIO, set the command to `node` and pass the absolute path to
+`browser-patchright/dist/index.js` for a source build or
+`node_modules/capsolver-patchright-mcp/dist/index.js` for a tarball install.
+Restart the Node service after an upgrade. Updating the Python package alone
+leaves the Node service unchanged.
+
+#### Optional same-tab workflow
+
+For all 79 tools, install the browser extra in the Python environment you will
+use for the workflow. From the repository root, for example, run
+
+```sh
+.venv/bin/python -m pip install --upgrade 'capsolver-mcp[browser]'
+```
+
+Append `--workflow-python` and the absolute path to that same Python executable
+after the Node entry point in the STDIO arguments. The workflow attaches to
+the Chrome tab that Patchright opens.
+
+#### Optional disk exports
+
+Patchright starts with disk exports disabled for `browser_save_blob` and
+`browser_save_pdf`. Omit `path` or pass `"path": ""` to receive a PDF inline
+as base64. An empty filename is never valid for `browser_save_blob`.
+To enable these exports, set `CAPSOLVER_PATCHRIGHT_EXPORT_DIR` in the Node
+service environment before starting it. Use an existing, dedicated directory
+on a local filesystem with a canonical absolute path, no symlinks, and
+ancestors protected from untrusted changes. On POSIX the service user must
+own it with mode 0700. On Windows restrict access to the service account.
+Use a separate folder per trust boundary, outside application, startup and
+synchronized folders. Require confirmation in the client before saving files.
+
+Replace full paths with fresh filenames such as `report.pdf`. Use 1–128 ASCII
+letters, digits, dots, underscores or hyphens, starting with a letter or digit.
+Avoid trailing dots and Windows device names. Subdirectories and overwrites
+are refused. Use the returned path to find the new file.
+Rebuild and restart the Node service to apply changes to this component.
 
 ## Supported MCP tools
 
@@ -186,7 +239,18 @@ npm run build
 
 ### Patchright browser service
 
-Patchright exposes 66 native tools. The `--workflow-python` option adds 13 workflow tools with the `capsolver_` prefix, for a total of 79. Open the target page, attach its tab with `capsolver_browser_attach`, and use the returned IDs with the prefixed workflow tools. For either browser service, verify the site's business response after applying the solution.
+Patchright exposes 66 native tools. The [optional same-tab workflow](#optional-same-tab-workflow)
+adds 13 tools with the `capsolver_` prefix. To capture the first page load, follow these steps.
+
+1. Call `browser_start` and keep the tab blank.
+2. Call `capsolver_browser_attach` with `{"response_capture":{"enabled":true}}`.
+   Save the returned `session_id` and `page_id`.
+3. Call `browser_navigate` with the target URL.
+4. Pass both IDs to `capsolver_browser_network_requests` to check the initial document response.
+
+You can also attach to a page that is already open. Capture starts when you
+enable it and cannot recover past responses. For either browser service,
+verify the site's business response after applying the solution.
 
 ## Coverage
 

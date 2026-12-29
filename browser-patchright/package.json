@@ -1,6 +1,6 @@
 {
   "name": "capsolver-patchright-mcp",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "description": "CapSolver browser MCP based directly on mcp-patchright with optional same-tab workflow tools.",
   "type": "module",
   "main": "dist/index.js",
@@ -38,6 +38,9 @@
     "patchright": "1.61.1",
     "zod": "^4.4.3"
   },
+  "bundleDependencies": [
+    "@modelcontextprotocol/sdk"
+  ],
   "devDependencies": {
     "@biomejs/biome": "^2.5.3",
     "@types/express": "^5.0.6",
@@ -48,6 +51,8 @@
   "scripts": {
     "build": "tsc && node -e \"try{require('fs').chmodSync('dist/index.js',0o755)}catch(e){}\"",
     "dev": "tsx src/index.ts",
+    "test": "npm run build && node --test test/export-file.test.mjs test/workflow.test.mjs",
+    "test:package": "npm run build && node --test test/package.test.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "biome lint src",
     "lint:fix": "biome lint --write src",

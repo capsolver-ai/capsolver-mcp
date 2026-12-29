@@ -1,5 +1,6 @@
 import { handleExtension } from "./capsolver-extensions.js";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
+import { prepareExport } from "../util/export-file.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Dialog, Locator, Page } from "patchright";
 import type { BrowserManager } from "../browser/manager.js";
@@ -754,6 +755,7 @@ export async function handleTool(manager: BrowserManager, name: string, args: un
     }
     case "browser_save_pdf": {
       const parsed = savePdfSchema.parse(args ?? {});
+      const save = parsed.path ? prepareExport(parsed.path) : undefined;
       const page = await manager.getPage();
       // page.pdf() only works in headless Chromium, so drive CDP Page.printToPDF
       // directly — this works in headed/stealth mode too.
@@ -767,10 +769,7 @@ export async function handleTool(manager: BrowserManager, name: string, args: un
           ...(paper ? { paperWidth: paper.width, paperHeight: paper.height } : {}),
         });
         const buf = Buffer.from(data, "base64");
-        if (parsed.path) {
-          await writeFile(parsed.path, buf);
-          return text({ ok: true, path: parsed.path, bytes: buf.length });
-        }
+        if (save) return text(await save(buf));
         return text({ ok: true, bytes: buf.length, pdfBase64: data });
       } finally {
         await client.detach().catch(() => undefined);

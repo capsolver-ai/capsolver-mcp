@@ -1,3 +1,4 @@
+import { exportNameSchema } from "../util/export-file.js";
 import { extendBrowserTools } from "./capsolver-extensions.js";
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 
@@ -697,11 +698,16 @@ const upstreamTools: Tool[] = [
   },
   {
     name: "browser_save_pdf",
-    description: "Render the active page to PDF via CDP (works in headed/stealth mode). Saves to path, or returns base64 if path omitted.",
+    annotations: { readOnlyHint: false, destructiveHint: true },
+    description: "Render the active page to PDF via CDP (works in headed/stealth mode). Omit path or pass an empty string to return base64. Saving a new file requires operator-enabled disk exports.",
     inputSchema: {
       type: "object",
       properties: {
-        path: { type: "string", description: "Output file path. If omitted, returns base64." },
+        path: {
+          type: "string",
+          description: `An empty string returns the PDF inline. ${exportNameSchema.description}`,
+          anyOf: [{ const: "" }, exportNameSchema],
+        },
         landscape: { type: "boolean" },
         printBackground: { type: "boolean", description: "Include background graphics. Default true." },
         scale: { type: "number", description: "Render scale, default 1." },
