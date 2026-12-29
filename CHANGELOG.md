@@ -2,18 +2,7 @@
 
 ## [Patchright 0.2.2](https://github.com/capsolver-ai/capsolver-mcp/releases/tag/patchright-0.2.2) - 2026-12-29
 
-This release updates the optional Node.js browser service. The Python package
-remains at 0.2.1.
-
-- Patchright disk exports now require an operator-configured private directory.
-  Pass a fresh filename to `browser_save_blob` or `browser_save_pdf`. Existing
-  files are preserved. Omit the PDF path or pass an empty string to keep receiving inline data.
-- Bundle the MCP SDK with cross-spawn 7.1.2 and hono 4.13.28 in the Patchright
-  tarball so the SDK can use its own versions in existing Node projects.
-  Install the new tarball or rebuild from updated source and restart the Node service.
-- Show installation instructions when the workflow interpreter lacks the Python
-  MCP package at startup or browser dependencies at attachment. Document how to
-  attach before navigation to capture the first page load.
+Update CapSolver MCP
 
 ## [0.2.1] - 2026-12-10
 

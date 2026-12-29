@@ -81,9 +81,10 @@ connection, pass `--offline`. The balance call reports
   and `npm run build` inside `browser-patchright`, or install the release
   tarball into a local Node project. Configure STDIO with `node` and the
   absolute path to `dist/index.js` in the source build or installed package.
-  The native tools work without Python. When upgrading, rebuild from updated
-  source or install the new tarball in the same Node project and restart the
-  service. The tarball includes the SDK and its locked dependencies.
+  The native tools work without Python. Follow the [installation and upgrade
+  instructions](../README.md#patchright-browser-service) and restart the service
+  after upgrading. See [disk exports](../browser-patchright/SETUP.md#disk-exports)
+  to configure local file storage.
 
 ### Optional Patchright workflow
 

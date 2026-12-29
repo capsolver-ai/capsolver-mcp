@@ -135,11 +135,6 @@ Add either browser service separately in your MCP client. Configure the CapSolve
 
 ### Patchright browser service
 
-**Security update for existing Patchright users.** Upgrade the Node service to
-[Patchright 0.2.2](https://github.com/capsolver-ai/capsolver-mcp/releases/tag/patchright-0.2.2)
-and restart it. [Disk exports](#optional-disk-exports) now require a dedicated
-directory and a new filename. Python-only installations need no change.
-
 Use Node.js 22, npm, and Google Chrome. The 66 native tools work without Python.
 To install or upgrade the packaged service, run these commands in the Node
 project that runs Patchright.
@@ -149,10 +144,7 @@ npm install https://github.com/capsolver-ai/capsolver-mcp/releases/download/patc
 npm ls capsolver-patchright-mcp
 ```
 
-The tarball includes the MCP SDK and its locked dependencies. Other packages
-in that project may have their own copies.
-
-For a source install or upgrade, run these commands in the updated `browser-patchright` directory.
+For a source install or upgrade, run these commands in the `browser-patchright` directory.
 
 ```sh
 npm ci --ignore-scripts
@@ -180,22 +172,9 @@ the Chrome tab that Patchright opens.
 
 #### Optional disk exports
 
-Patchright starts with disk exports disabled for `browser_save_blob` and
-`browser_save_pdf`. Omit `path` or pass `"path": ""` to receive a PDF inline
-as base64. An empty filename is never valid for `browser_save_blob`.
-To enable these exports, set `CAPSOLVER_PATCHRIGHT_EXPORT_DIR` in the Node
-service environment before starting it. Use an existing, dedicated directory
-on a local filesystem with a canonical absolute path, no symlinks, and
-ancestors protected from untrusted changes. On POSIX the service user must
-own it with mode 0700. On Windows restrict access to the service account.
-Use a separate folder per trust boundary, outside application, startup and
-synchronized folders. Require confirmation in the client before saving files.
-
-Replace full paths with fresh filenames such as `report.pdf`. Use 1–128 ASCII
-letters, digits, dots, underscores or hyphens, starting with a letter or digit.
-Avoid trailing dots and Windows device names. Subdirectories and overwrites
-are refused. Use the returned path to find the new file.
-Rebuild and restart the Node service to apply changes to this component.
+To save a file, [configure a private export directory](browser-patchright/SETUP.md#disk-exports)
+and pass a new filename such as `report.pdf`. For inline PDF output, omit `path`
+or pass `"path": ""`.
 
 ## Supported MCP tools
 
